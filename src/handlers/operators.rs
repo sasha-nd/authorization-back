@@ -13,10 +13,12 @@ use crate::{
 type ApiError = (StatusCode, Json<ErrorResponse>);
 type ApiResult<T> = Result<Json<T>, ApiError>;
 
+#[tracing::instrument]
 fn err(status: StatusCode, msg: &str) -> ApiError {
     (status, Json(ErrorResponse { error: msg.to_string() }))
 }
 
+#[tracing::instrument(skip(state, req))]
 pub async fn create_operator(
     State(state): State<SharedState>,
     Json(req): Json<CreateUserRequest>,
@@ -34,6 +36,7 @@ pub async fn create_operator(
     Ok((StatusCode::CREATED, Json(CreateOperatorResponse { operator_id: id })))
 }
 
+#[tracing::instrument(skip(state, req))]
 pub async fn login_operator(
     State(state): State<SharedState>,
     Json(req): Json<LoginRequest>,
@@ -47,6 +50,7 @@ pub async fn login_operator(
         .ok_or_else(|| err(StatusCode::UNAUTHORIZED, "Invalid credentials"))
 }
 
+#[tracing::instrument(skip(state))]
 pub async fn list_pending_transfers(
     State(state): State<SharedState>,
     Path(operator_id): Path<Uuid>,
@@ -88,6 +92,7 @@ pub async fn list_pending_transfers(
     Ok(Json(PaginatedResponse { data, page, page_size, total }))
 }
 
+#[tracing::instrument(skip(state))]
 pub async fn approve_transfer(
     State(state): State<SharedState>,
     Path((operator_id, transfer_id)): Path<(Uuid, Uuid)>,

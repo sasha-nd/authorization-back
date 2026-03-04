@@ -32,7 +32,7 @@ pub struct LoginResponse {
     pub id: Uuid,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 pub struct CreateAccountRequest {
     pub account_name: String,
     pub account_type: String,
@@ -62,13 +62,13 @@ pub struct TransferSummary {
     pub status: TransferStatus,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 pub struct TransferControl {
     pub user_id: Uuid,
     pub date: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 pub struct TransferBody {
     pub to_account: Uuid,
     pub frequency: String,
@@ -78,7 +78,7 @@ pub struct TransferBody {
     pub transfer_type: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 pub struct CreateTransferRequest {
     pub control: TransferControl,
     pub body: TransferBody,
@@ -97,24 +97,24 @@ pub struct CreateOperatorResponse {
     pub operator_id: Uuid,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 pub struct ApproveControl {
     pub user_id: Uuid,
     pub date: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 pub struct ApproveBody {
     pub approve: bool,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 pub struct ApproveTransferRequest {
     pub control: ApproveControl,
     pub body: ApproveBody,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 pub struct PaginationParams {
     pub page: Option<usize>,
     pub page_size: Option<usize>,

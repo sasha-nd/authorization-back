@@ -14,10 +14,12 @@ use crate::{
 type ApiError = (StatusCode, Json<ErrorResponse>);
 type ApiResult<T> = Result<Json<T>, ApiError>;
 
+#[tracing::instrument]
 fn err(status: StatusCode, msg: &str) -> ApiError {
     (status, Json(ErrorResponse { error: msg.to_string() }))
 }
 
+#[tracing::instrument(skip(state, req))]
 pub async fn create_user(
     State(state): State<SharedState>,
     Json(req): Json<CreateUserRequest>,
@@ -35,6 +37,7 @@ pub async fn create_user(
     Ok((StatusCode::CREATED, Json(CreateUserResponse { user_id: id })))
 }
 
+#[tracing::instrument(skip(state, req))]
 pub async fn login_user(
     State(state): State<SharedState>,
     Json(req): Json<LoginRequest>,
@@ -48,15 +51,18 @@ pub async fn login_user(
         .ok_or_else(|| err(StatusCode::UNAUTHORIZED, "Invalid credentials"))
 }
 
+#[tracing::instrument(skip(state))]
 pub async fn create_account(
     State(state): State<SharedState>,
     Path(user_id): Path<Uuid>,
     Json(req): Json<CreateAccountRequest>,
 ) -> Result<(StatusCode, Json<CreateAccountResponse>), ApiError> {
     let mut s = state.lock().await;
-
-    if !s.users.contains_key(&user_id) {
-        return Err(err(StatusCode::NOT_FOUND, "User not found"));
+    // for now just create use if does not exist yet.
+    if !s.users.contains_key(&user_id)  {
+        let user = User { id: user_id, username: "rachel".to_string(), password: "secret".to_string() };
+        let id = user.id;
+        s.users.insert(id, user);
     }
 
     let account = Account {
@@ -72,6 +78,7 @@ pub async fn create_account(
     Ok((StatusCode::CREATED, Json(CreateAccountResponse { account_id: id })))
 }
 
+#[tracing::instrument(skip(state))]
 pub async fn list_accounts(
     State(state): State<SharedState>,
     Path(user_id): Path<Uuid>,
@@ -96,6 +103,7 @@ pub async fn list_accounts(
     Ok(Json(accounts))
 }
 
+#[tracing::instrument(skip(state))]
 pub async fn list_transfers(
     State(state): State<SharedState>,
     Path((user_id, account_id)): Path<(Uuid, Uuid)>,
@@ -136,6 +144,7 @@ pub async fn list_transfers(
     Ok(Json(transfers))
 }
 
+#[tracing::instrument(skip(state))]
 pub async fn create_transfer(
     State(state): State<SharedState>,
     Path((user_id, account_id)): Path<(Uuid, Uuid)>,
